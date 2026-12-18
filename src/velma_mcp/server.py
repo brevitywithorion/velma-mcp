@@ -15,7 +15,7 @@ from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
 
 from .client import json_body, parse_redaction_response, post_upload
-from .config import load_settings
+from .config import get_api_key, load_settings
 from .paths import SPEECH_EXTENSIONS, WIDE_EXTENSIONS, resolve_input
 
 mcp = FastMCP("velma")
@@ -499,6 +499,10 @@ def main() -> None:
     except ToolError as exc:
         print(f"velma-mcp: {exc}", file=sys.stderr)
         raise SystemExit(2) from None
+    try:
+        get_api_key()
+    except ToolError as exc:
+        print(f"velma-mcp warning: {exc}", file=sys.stderr)
     mcp.run()
 
 

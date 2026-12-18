@@ -191,6 +191,35 @@ async def test_invalid_output_mode_at_startup(monkeypatch):
         server.main()
 
 
+@pytest.mark.parametrize("value", [None, "   "])
+def test_startup_warns_when_api_key_missing_or_blank(monkeypatch, capsys, value):
+    called = []
+    if value is None:
+        monkeypatch.delenv("VELMA_API_KEY", raising=False)
+    else:
+        monkeypatch.setenv("VELMA_API_KEY", value)
+    monkeypatch.setattr(server.mcp, "run", lambda: called.append(True))
+    server.main()
+    captured = capsys.readouterr()
+    assert called == [True]
+    assert captured.out == ""
+    lines = [line for line in captured.err.splitlines() if line.strip()]
+    assert len(lines) == 1
+    assert "VELMA_API_KEY" in lines[0]
+
+
+def test_startup_silent_when_api_key_set(monkeypatch, capsys):
+    called = []
+    monkeypatch.setenv("VELMA_API_KEY", "test-secret-key")
+    monkeypatch.setattr(server.mcp, "run", lambda: called.append(True))
+    server.main()
+    captured = capsys.readouterr()
+    assert called == [True]
+    assert captured.out == ""
+    assert captured.err == ""
+
+
+
 # --- errors -------------------------------------------------------------------------
 
 E = load("errors.json")
